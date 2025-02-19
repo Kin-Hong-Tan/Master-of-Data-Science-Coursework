@@ -16,7 +16,7 @@ This repository contains the official code and documentation for my coursework o
 8. [WQD7008 Numerical Optimization](#WQD7011-Numerical-Optimization)
 
 ## WQD7001 Principles of Data Science
-Placeholder [anchor](WQD7001%Principles%of%Data%Science).
+Placeholder [anchor](WQD7001%20Principles%20of%20Data%20Science).
 
 ## WQD7003 Data Analytics
 Placeholder [anchor](datasets).
