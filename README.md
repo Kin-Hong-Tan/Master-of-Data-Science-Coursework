@@ -14,13 +14,16 @@ This repository contains the official code and documentation for my coursework o
 - Description [Link](WQD7001%20Principles%20of%20Data%20Science).
 
 ## WQD7003 Data Analytics
-Description [Link](WQD7003%20Data%20Analytics).
+- Developing students' ability to describe, explore, and analyze data using various data analytics techniques (Language: Python). 
+- Description [Link](WQD7003%20Data%20Analytics).
 
 ## WQD7004 Programming for Data Science
-Description [Link](WQD7004%20Programming%20for%20Data%20Science).
+- Equipping students with R programming techniques to process and analyze disparate datasets, including data structures, algorithms, data cleaning, exploratory data analysis, statistical modeling, and machine learning. (Language: R)
+- Description [Link](WQD7004%20Programming%20for%20Data%20Science).
 
 ## WQD7011 Numerical Optimization
-Description [Link](WQD7011%20Numerical%20Optimization).
+- In-depth study of numerical optimization concepts (unconstrained & constrained methods). It focuses on applying and implementing numerical solution methods, interpreting their accuracy and suitability.
+- Description [Link](WQD7011%20Numerical%20Optimization).
 
 ## Sem 2 Projects
 5. [WQD7005 Data Mining](#WQD7005-Data-Mining)
