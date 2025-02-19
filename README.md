@@ -1,4 +1,4 @@
-# Master-in-Data-Science
+# Masters-in-Data-Science
 
 ## Overview
 This repository contains the official code and documentation for my coursework of Masters of Data Science @ University of Malaya (March 2024 ~ February 2025).
