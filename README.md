@@ -1,1 +1,31 @@
 # Master-in-Data-Science
+
+## Overview
+This repository contains the official code and documentation for my coursework of Masters of Data Science @ University of Malaya (March 2024 ~ February 2025).
+
+## Sem 1 Projects
+1. [WQD7001 Principles of Data Science](#WQD7001-Principles-of-Data-Science)
+2. [WQD7003 Data Analytics](#WQD7003-Data-Analytics)
+3. [WQD7004 Programming for Data Science](#WQD7004-Programming-for-Data-Science)
+4. [WQD7011 Numerical Optimization](#WQD7011-Numerical-Optimization)
+
+## Sem 2 Projects
+5. [WQD7001 Principles of Data Science](#WQD7001-Principles-of-Data-Science)
+6. [WQD7003 Data Analytics](#WQD7003-Data-Analytics)
+7. [WQD7004 Programming for Data Science](#WQD7004-Programming-for-Data-Science)
+8. [WQD7008 Numerical Optimization](#WQD7011-Numerical-Optimization)
+
+## WQD7001 Principles of Data Science
+Placeholder [anchor](datasets).
+
+## WQD7003 Data Analytics
+Placeholder [anchor](datasets).
+
+## WQD7004 Programming for Data Science
+Placeholder [anchor](datasets).
+
+## WQD7011 Numerical Optimization
+Placeholder [anchor](datasets).
+
+---
+
