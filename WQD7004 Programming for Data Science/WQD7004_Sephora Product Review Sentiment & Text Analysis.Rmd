@@ -1,0 +1,674 @@
+---
+title: "WQD 7004 - Group 2"
+output: html_document
+date: "2024-06-02"
+---
+
+## Group 2 Members
+
+-   Tan Kin Hong (23080065)
+-   Lee Wei Jie (23061366)
+-   Lee Wen Xuan (23063231)
+-   Syaidatul Salmah Nurbalqis Binti Saiful (17140336)
+-   Yan Yen Wei (22095966)
+
+# Sentiment & Text Analysis on Products Reviews
+
+# Part 1: Introduction
+## 1.1 Introduction
+In today's digital age, product reviews have become crucial for businesses to gather consumer feedback, greatly influencing business strategy and customer relationship management. For global retailers like Sephora, understanding consumer sentiment through these reviews is vital. This study utilizes Sephora's product review data to conduct sentiment and text analysis, extracting significant patterns and emotions expressed by consumers. By analyzing this data, the study aims to assist Sephora in enhancing its product offerings, boosting customer satisfaction, and aligning strategies with consumer preferences and expectations.
+
+## 1.2 Objective
+1. **Sentiment Analysis**: This involves categorizing customer reviews into positive, negative, or neutral sentiments. The aim is to gauge overall customer satisfaction and pinpoint areas for improvement. By tracking sentiment trends, Sephora can effectively manage its brand reputation and address consumer needs.
+
+2. **Text Analysis**: This focuses on topic modeling and extracting keywords from the review text. The goal is to uncover prevalent themes and concerns voiced by customers. Identifying these topics helps Sephora understand which product features or service attributes are favored by customers, guiding product development and marketing strategies.
+
+# Part 2: Data Understanding
+- The *Sephora Products and Skincare Reviews* dataset was obtained from Kaggle (https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews) . This dataset offers a comprehensive array of information on beauty products featured in Sephora's online store as of March 2023. It includes detailed data on over 8,000 products and around 1 million user reviews for over 2,000 skincare products. The dataset was collected using a Python scraper. There are two versions of the dataset available.
+- For this project, we utilized Version 2 of the dataset. It contains 6 CSV files, with 1 file containing product data content and the other 5 files containing review data content.
+
+## 2.1 Overview of Data Attributes
+## Product data content
+Product data content has 27 attributes. The attributes are as the following:
+
+1. **product_id** - Unique identifier for the product from the site
+2. **product_name** - Full name of the product
+3. **brand_id** - Unique identifier for the product brand from the site
+4. **brand_name** - Full name of the product brand
+5. **loves_count** - The number of people who have marked this product as a favorite
+6. **rating** - The average rating of the product based on user reviews
+7. **reviews** - The number of user reviews for the product
+8. **size** - The size of the product, which may be in oz, ml, g, packs, or other units depending on the product type
+9. **variation_type** - The type of variation parameter for the product (e.g. Size, Color)
+10. **variation_value** - The specific value of the variation parameter for the product (e.g. 100 mL, Golden Sand)
+11. **variation_desc** - A description of the variation parameter for the product (e.g. tone for fairest skin)
+12. **ingredients** - A list of ingredients included in the product, for example: [‘Product variation 1:’, ‘Water, Glycerin’, ‘Product variation 2:’, ‘Talc, Mica’] or if no variations [‘Water, Glycerin’]
+13. **price_usd** - The price of the product in US dollars
+14. **value_price_usd** - The potential cost savings of the product, presented on the site next to the regular price
+15. **sale_price_usd** - The sale price of the product in US dollars
+16. **limited_edition** - Indicates whether the product is a limited edition or not (1-true, 0-false)
+17. **new** - Indicates whether the product is new or not (1-true, 0-false)
+18. **online_only** - Indicates whether the product is only sold online or not (1-true, 0-false)
+19. **out_of_stock** - Indicates whether the product is currently out of stock or not (1 if true, 0 if false)
+20. **sephora_exclusive** - Indicates whether the product is exclusive to Sephora or not (1 if true, 0 if false)
+21. **highlights** - A list of tags or features that highlight the product's attributes (e.g. [‘Vegan’, ‘Matte Finish’])
+22. **primary_category** - First category in the breadcrumb section
+23. **secondary_category** - Second category in the breadcrumb section
+24. **tertiary_category** - Third category in the breadcrumb section
+25. **child_count** - The number of variations of the product available
+26. **child_max_price** - The highest price among the variations of the product
+27. **child_min_price** - The lowest price among the variations of the product
+
+## Review data content
+Review data content has 15 attributes. The attributes are as the following:
+
+1. **author_id** - Unique identifier for the author of the review on the website
+2. **rating** - Rating given by the author for the product on a scale of 1 to 5
+3. **is_recommended** - Indicates if the author recommends the product or not (1-true, 0-false)
+4. **helpfulness** - The ratio of all ratings to positive ratings for the review: helpfulness = total_pos_feedback_count / total_feedback_count
+5. **total_feedback_count** - Total number of feedback (positive and negative ratings) left by users for the review
+6. **total_neg_feedback_count** - The number of users who gave a negative rating for the review
+7. **total_pos_feedback_count** - The number of users who gave a positive rating for the review
+8. **submission_time** - Date the review was posted on the website in the 'yyyy-mm-dd' format
+9. **review_text** - The main text of the review written by the author
+10. **review_title** - The title of the review written by the author
+11. **skin_tone** - Author's skin tone (e.g. fair, tan, etc.)
+12. **eye_color** - Author's eye color (e.g. brown, green, etc.)
+13. **skin_type** - Author's skin type (e.g. combination, oily, etc.)
+14. **hair_color** - Author's hair color (e.g. brown, auburn, etc.)
+15. **product_id** - Unique identifier for the product on the website
+
+## 2.2 Import the necessary libraries
+```{r import libraries, message=FALSE}
+library(caret)
+library(dplyr)
+library(ggplot2)
+library(LiblineaR)
+library(lubridate)
+library(NLP)
+library(purrr)
+library(quanteda)
+library(quanteda.textmodels)
+library(RCurl)
+library(readxl)
+library(slam)
+library(SnowballC)
+library(SparseM)
+library(stringr)
+library(text2vec)
+library(tm)
+library(tokenizers)
+library(topicmodels)
+library(wordcloud)
+library(XML)
+```
+
+## 2.3 Import the original datasets
+```{r import raw data}
+product <- read.csv("product_info.csv")
+reviews_0_250 <- read.csv("reviews_0-250.csv")
+reviews_250_500 <- read.csv("reviews_250-500.csv")
+reviews_500_750 <- read.csv("reviews_500-750.csv")
+reviews_750_1250 <- read.csv("reviews_750-1250.csv")
+reviews_1250_end <- read.csv("reviews_1250-end.csv")
+```
+
+## 2.4 Basic understanding of the dataset
+```{r 2.4}
+# Show same columns for 2 dataset
+common_columns <- intersect(colnames(product),colnames(reviews_0_250))
+print(common_columns)
+```
+
+# Part 3: Data Preprocessing
+## Part 3.1: Merging all reviews
+```{r 3.1}
+# Merge all reviews
+all_reviews_raw <- rbind(reviews_0_250, reviews_250_500, reviews_500_750, reviews_750_1250, reviews_1250_end)
+
+# Show the dimension
+dim(all_reviews_raw)
+```
+
+## Part 3.2: Joining the data
+```{r 3.2, echo=TRUE, message=FALSE}
+
+# Identifying columns in 'product' not present in 'all_reviews_raw'
+cols_to_use <- setdiff(names(product), names(all_reviews_raw))
+
+# Adding 'product_id' to the list of columns to use
+cols_to_use <- c(cols_to_use, "product_id")
+
+# Merging the data frames
+merged_outer_join <- merge(all_reviews_raw, product[cols_to_use], by = "product_id", all = TRUE)
+
+# Removing the 'X' column by setting it to NULL
+merged_outer_join$X <- NULL
+
+# Show the dimensions of the raw/merged data frame
+dim(all_reviews_raw)
+dim(product)
+dim(merged_outer_join)
+```
+
+## Part 3.3: Check for unique and missing values
+```{r 3.3}
+# Data types of each column
+data_types <- sapply(merged_outer_join, class)
+
+# Counts unique values in each column
+unique_value_counts <- sapply(merged_outer_join, function(x) length(unique(na.omit(x))))
+
+# Convert common incorrect NA representations to actual NA values
+merged_outer_join[merged_outer_join == ""] <- NA  # Assuming empty strings should be treated as NA
+
+# Calculate the number of missing values per column
+missing_counts <- colSums(is.na(merged_outer_join))
+
+# Calculate the percentage of missing values
+total_rows <- nrow(merged_outer_join)
+missing_percentage <- (missing_counts / total_rows) * 100
+
+# Creating the initial summary table
+summary_table <- data.frame(
+  Column = names(data_types),
+  DataType = data_types,
+  TotalObservations = rep(total_rows, length(missing_counts)),  # Adding a column for total observations
+  UniqueValueCount = unique_value_counts,
+  MissingCount = missing_counts,
+  MissingPercentage = sprintf("%.2f%%", missing_percentage)  # Adding percentage as a formatted string
+)
+
+# Sorting the summary table by MissingCount in descending order
+summary_table <- summary_table[order(-summary_table$MissingCount),]
+
+# Print the sorted summary table
+print(summary_table)
+```
+
+## Part 3.4: Drop high % missing columns and missing rows
+```{r 3.4, echo=TRUE, message=FALSE}
+# Identify columns with more than 50% missing values, excluding the 'helpfulness' column
+columns_to_drop <- names(missing_percentage[missing_percentage > 50 & names(missing_percentage) != "helpfulness"])
+
+# Drop these columns from the dataframe
+merged_clean <- merged_outer_join[, !(names(merged_outer_join) %in% columns_to_drop)]
+
+# Remove rows with any missing values
+merged_clean <- na.omit(merged_clean)
+
+# Display the cleaned dataframe dimensions
+dim(merged_clean)
+```
+
+## Part 3.5: Summary statistics & dimensions
+```{r 3.5, message=FALSE}
+# Display descriptive statistics of the data frame
+print(summary(merged_clean))
+
+# Print the dimensions of the data frame
+print(dim(merged_clean))
+
+# Export the data frame to a CSV file
+write.csv(merged_clean, "merged_clean.csv", row.names = FALSE)
+```
+
+# Part 4: Exploratory Data Analysis
+## Part 4.1: Univariate Analysis
+```{r 4.1, echo=FALSE}
+#EDA1: Distribution of target
+#create distribution of "is_recommended" column
+
+distribution_of_target<-merged_clean %>%
+  summarise(Recommended = sum(is_recommended == 1, na.rm = TRUE),
+            Not_Recommended = sum(is_recommended == 0, na.rm = TRUE))
+View(distribution_of_target)
+
+# Calculate percentages
+total<-distribution_of_target$Recommended+distribution_of_target$Not_Recommended
+percentages<- round(distribution_of_target/total*100,2)
+
+#prepare data for plot pie chart
+pie_data<-data.frame(Status =c("Recommended", "Not_Recommended"),
+                     Percentages = c(percentages$Recommended, percentages$Not_Recommended))
+pie_data
+```
+
+```{r 4.2.1, echo=FALSE}
+#Plot pie chart to show distribution of "is recommended" column
+Percentages<-pie_data$Percentages
+Status <- pie_data$Status
+
+# Calculate the cumulative sum of the percentages
+cumulative <- cumsum(Percentages)
+
+# Calculate the mid-point for each slice
+mid_points <- c(0, head(cumulative, n=-1)) + Percentages / 2
+
+ggplot() + theme_bw() + geom_bar(aes(x= "", y = Percentages, fill = Status),
+                                 stat = 'identity', color = 'white')+
+  coord_polar("y",start = 0) +
+  ggtitle("Distribution of Target") +
+  theme(plot.title = element_text(hjust = 0.5,size =20),
+axis.title = element_blank(),
+axis.text=element_blank(),
+axis.ticks =element_blank(),
+panel.grid = element_blank(),
+panel.border =element_blank(),
+legend.text = element_text(size = 15),
+legend.title = element_text(hjust=0.5,size =18),
+legend.key.size=unit(1,"cm"))+
+  geom_text(aes(x="",y=mid_points,label=paste0(Percentages,"%")),size=6)
+```
+
+The pie chart above illustrates the distribution of the "is_recommended" column. The pie chart shows that approximately 76.51%, which represents a significant majority recommended the products that they purchased in Sephora. On the other hand, 23.49% of the users did not recommend the products that they purchased in Sephora.
+
+## Part 4.2: Bivariate Analysis
+```{r 4.2.2, echo=FALSE}
+#EDA2:Top 10 recommended product
+# Filter the dataset for recommended products
+recommended_products <- merged_clean %>%
+  filter(is_recommended == 1)
+
+# Count the occurrences of each product
+product_counts <- recommended_products %>%
+  count(product_name) %>%
+  arrange(desc(n))
+
+# Select the top 10 recommended products
+top_10_recommended <- product_counts %>%
+  top_n(10, n) %>%
+  arrange(desc(n))
+
+# Create a horizontal bar chart for the top 10 recommended products
+EDA2<-ggplot(top_10_recommended, aes(x = n, y = reorder(product_name, n))) +
+  geom_col(fill = "skyblue") +
+  labs(title = "Top 10 Recommended Products",
+       x = "Count",
+       y = "Product Name") +
+  scale_x_continuous(breaks = seq(0, max(top_10_recommended$n), by = 100))+
+  theme_minimal()+
+  theme(axis.text.x = element_text(angle = 60, hjust = 1))
+
+EDA2
+```
+
+The bar chart above displays the "Top 10 Recommended Products" based on users' responses. The product "Niacinamide 10% + Zinc 1% Oil Control Serum" has the highest number of recommendations among the top 10 products. This suggests that it is the most popular or effective product among the ones considered. It leads significantly with over 2381 recommendations, surpassing the second-place product by more than 649 recommendations.
+
+"Superfood Antioxidant Cleanser" and "Salicylic Acid Acne Healing Dots" also have a high number of recommendations, indicating that they are well-liked by users. two of the products have gained more than 1700 recommendations each.
+
+
+```{r 4.2.3, echo=FALSE}
+#EDA3: Top 10 most expensive product
+
+# Select only the "product_name" and "price_usd" columns from the merged_clean dataset
+product_price_data <- merged_clean[c("product_name", "price_usd")]%>% arrange(desc(price_usd))
+
+# Group by product name and find the maximum price for each product
+top_10_expensive <- product_price_data %>%
+  group_by(product_name) %>%
+  summarise(price_usd = max(price_usd))
+top_10_expensive<-arrange(top_10_expensive,desc(price_usd))%>%head(10)
+
+# Create a horizontal bar chart for the top 10 expensive products
+EDA3<-ggplot(top_10_expensive, aes(x = price_usd, y = reorder(product_name, price_usd))) +
+  geom_col(fill = "skyblue") +
+  labs(title = "Top 10 Most Expensive Products",
+       x = "Price",
+       y = "Product Name") +
+  scale_x_continuous(breaks = seq(0, max(top_10_expensive$price_usd), by = 100)) +
+
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+EDA3
+```
+
+The bar chart highlights the "Top 10 Most Expensive Products" at Sephora. The top 10 products clustered between 300 and 450 USD which show a small price difference among these items. The Concentrate Serum" appears as the most expensive product with the price 425 USD. It lead the second most expensive product, "The Regenerating Serum" by only 10 USD. Interestingly, serums dominate the list with four entries, suggesting that they generally come with a higher price tag compared to other types of products.
+
+```{r 4.2.4, echo=FALSE}
+# Group by product name and find the minimum price for each product
+top_10_cheap <- product_price_data %>%
+  group_by(product_name) %>%
+  summarise(price_usd = min(price_usd))
+top_10_cheap<-arrange(top_10_cheap,price_usd)%>%head(10)
+
+# Create a horizontal bar chart for the top 10 cheapest products
+EDA4<-ggplot(top_10_cheap, aes(x = price_usd, y = reorder(product_name, price_usd))) +
+  geom_col(fill = "skyblue") +
+  labs(title = "Top 10 Cheapest Products",
+       x = "Price",
+       y = "Product Name") +
+  scale_x_continuous(breaks = seq(0, max(top_10_cheap$price_usd), by = 1))+
+  theme_minimal()
+
+EDA4
+```
+
+The bar chart above shows the "Top 10 Cheapest Products" among all the products in Sephora. The top 10 cheapest products are all below 10 USD making them highly affordable for the public. "Clean Charcoal Nose Strip" appears to be the most affordable among all the products with a price at 3 USD. Masks are noted as the most common among the cheapest products with 7 out of the 10 entries being various types of masks.
+
+```{r 4.2.5, echo=FALSE}
+#EDA 5 scatter plot for loves_count vs price_usd
+
+EDA5<-ggplot(merged_clean, aes(x=loves_count, y=price_usd)) +
+  geom_point(alpha = 0.5, color = "blue") +
+  scale_x_continuous(labels = function(x) format(x, big.mark = ",", scientific = FALSE)) +
+  theme_minimal() +
+  labs(title="Price vs Love Count",
+       x="Love Count",
+       y="Price (USD)") +
+  theme(plot.title = element_text(hjust = 0.5))
+
+EDA5
+```
+
+The scatter plot illustrates the correlation between the prices of products and their favourity among customers. The plot reveals a lack of a strong relationship between a product’s price and its favourity. A significant number of products are clustered towards the lower spectrum of both price and popularity, indicating that irrespective of their popularity, most products are priced reasonably. Interestingly, there are several products having a high favourity are still priced low. This could imply that these products are widely favored but remain cost-effective.
+
+## Part 4.3: Multivariate Analysis
+```{r 4.2.7, echo=FALSE}
+#EDA6:feedback trends over the years
+# Convert submission_time to Date format
+merged_clean$submission_time <- as.Date(merged_clean$submission_time, format = "%Y-%m-%d")
+
+# Extract the year component from submission_time
+merged_clean$year <- year(merged_clean$submission_time)
+
+# Find unique years involved in the submission_time data
+unique_years <- merged_clean %>%
+  select(year) %>%
+  distinct() %>%
+  arrange(year)
+
+# Display the unique years involved
+print("The submission data involves the following years:")
+print(unique_years$year)
+
+#create new dataframe that summarise year and feedback
+sum_feedback_by_year <- merged_clean %>%
+  group_by(year) %>%
+  summarise(total_feedback_count = sum(total_feedback_count),
+            total_neg_feedback_count = sum(total_neg_feedback_count),
+            total_pos_feedback_count = sum(total_pos_feedback_count))
+ # View the new table
+print(sum_feedback_by_year)
+```
+
+```{r 4.2.8, echo=FALSE}
+#plot trend of feedback base on year
+EDA6<-ggplot(sum_feedback_by_year, aes(x = year)) +
+  geom_line(aes(y = total_feedback_count/1000, color = "Total Feedback Count")) +
+  geom_line(aes(y = total_neg_feedback_count/1000, color = "Total Negative Feedback Count")) +
+  geom_line(aes(y = total_pos_feedback_count/1000, color = "Total Positive Feedback Count")) +
+  labs(title = "Trend of Feedback Counts Over Time",
+       x = "Year",
+       y = "Total Feedback Count (Thousands)",
+       color = "Feedback Type") +
+  scale_color_manual(values = c("Total Feedback Count" = "blue",
+                                "Total Negative Feedback Count" = "red",
+                                "Total Positive Feedback Count" = "green")) +
+
+  theme_minimal()
+EDA6
+```
+
+The line graph shows the trend of feedback counts over the years. These three variables ("Total Feedback Count", "Total Negative Feedback Count" and "Total Positive Feedback Count") show a high degree of correlation as they all follow a similar directional trend. Apart from that, the volume of feedback reaches its peak in 2020 with an impressive record of over 650,000. Besides that, the volume of positive feedback consistently surpasses negative feedback each year, which is a favorable indicator for Sephora’s performance and customer satisfaction.
+
+# Part 5: Sentiment Analysis
+## Part 5.1 Data Selection
+```{r 5.1}
+# 5.1 Data Selection
+# Import data
+df <- read.csv("merged_clean.csv")
+
+# Select the text, label and rating columns, rename & preview
+df <- df[, c('review_text', 'is_recommended', 'rating')]
+colnames(df) <- c('text', 'label', 'rating')
+head(df)
+```
+
+## Part 5.2 Handling imbalanced data
+```{r 5.2.1, echo=TRUE}
+# 5.2 Handling imbalanced data
+# Summary of positive (1) and negative (0) reviews in count and percentage
+table(df$label)
+positive_percentage <- round(table(df$label)[2] / nrow(df) * 100, 2)
+negative_percentage <- round(table(df$label)[1] / nrow(df) * 100, 2)
+cat("Positive labels percentage:", positive_percentage, "%\n")
+cat("Negative labels percentage:", negative_percentage, "%\n")
+```
+
+```{r 5.2.2, echo=TRUE}
+# Balancing the dataset
+df_neg <- df[df$label == 0, ]
+df_pos <- df[df$label == 1, ]
+df_pos_sampled <- df_pos[sample(nrow(df_pos), nrow(df_neg)), ]
+
+# Checking label counts in negative and positive subsets
+table(df_neg$label)
+table(df_pos_sampled$label)
+```
+
+```{r 5.2.3, echo=TRUE}
+# Concatenating and shuffling to get final usable dataset
+df_balanced <- rbind(df_pos_sampled, df_neg)
+df_balanced <- df_balanced[sample(nrow(df_balanced)), ]
+head(df_balanced)
+
+# Print percentage of both labels present in the balanced dataset
+positive_percentage_balanced <- round(table(df_balanced$label)[2] / nrow(df_balanced) * 100, 2)
+negative_percentage_balanced <- round(table(df_balanced$label)[1] / nrow(df_balanced) * 100, 2)
+cat("Positive labels percentage:", positive_percentage_balanced, "%\n")
+cat("Negative labels percentage:", negative_percentage_balanced, "%\n")
+```
+
+## Part 5.3 Text Pre-processing
+```{r 5.3, echo=TRUE, warning=FALSE}
+# 5.3 Text Pre-processing
+preprocess_text <- function(text) {
+  # Create a corpus
+  corpus <- Corpus(VectorSource(text))
+  # Convert text to lowercase
+  corpus <- tm_map(corpus, content_transformer(tolower))
+  # Remove punctuation
+  corpus <- tm_map(corpus, removePunctuation)
+  # Remove numbers
+  corpus <- tm_map(corpus, removeNumbers)
+  # Remove stop words
+  corpus <- tm_map(corpus, removeWords, stopwords("english"))
+  # Strip whitespace
+  corpus <- tm_map(corpus, stripWhitespace)
+  # Remove special characters (non-alphabetic)
+  corpus <- tm_map(corpus, content_transformer(function(x) gsub("[^[:alpha:][:space:]]*", "", x)))
+  # Convert corpus to a character vector
+  cleaned_text <- sapply(corpus, as.character)
+  return(cleaned_text)
+}
+
+# Preprocess text data & generate a new column
+df_balanced$cleaned_text <- preprocess_text(df_balanced$text)
+
+# View text before & after preprocessing
+cat('Before preprocessing \n', df_balanced$text[2], '\n')
+cat('After preprocessing \n', df_balanced$cleaned_text[2], '\n')
+```
+
+## Part 5.4 Split the data into training and testing sets (80-20)
+```{r 5.4, echo=TRUE}
+# 5.4 Split the data into training and testing sets (80-20)
+set.seed(123) # Set seed for reproducibility
+train_indices <- sample(1:nrow(df_balanced), 0.8 * nrow(df_balanced))
+train_data <- df_balanced[train_indices, ]
+test_data <- df_balanced[-train_indices, ]
+```
+
+## Part 5.5 Vectorize text data using TF-IDF
+```{r 5.5, echo=TRUE}
+# 5.5 Vectorize text data using TF-IDF
+# Create a corpus for the balanced dataset using the cleaned text
+corpus <- corpus(df_balanced, text_field = "cleaned_text")
+
+# Tokenize the corpus
+tokens <- tokens(corpus, what = "word", remove_punct = TRUE, remove_symbols = TRUE, remove_numbers = TRUE, remove_url = TRUE)
+
+# Create the Document-Feature Matrix (DFM) from tokens and apply TF-IDF weighting
+dfm <- dfm(tokens) %>%
+  dfm_tfidf()
+
+# Split the DFM into training and testing sets based on indices
+train_dfm <- dfm[train_indices, ]
+test_dfm <- dfm[-train_indices, ]
+
+# Ensure the labels are factors for classification
+train_labels <- as.factor(df_balanced$label[train_indices])
+test_labels <- as.factor(df_balanced$label[-train_indices])
+```
+
+## Part 5.6 Train and test using the Naive Bayes Model
+```{r 5.6, echo=TRUE}
+# 5.6 Train and test using the Naive Bayes Model
+# Train Naive Bayes model using the quanteda.textmodels package
+naive_bayes_model <- textmodel_nb(train_dfm, train_labels)
+
+# Predict on the test set using the quanteda.textmodels package
+predictions <- predict(naive_bayes_model, newdata = test_dfm)
+```
+
+## Part 5.7 Evaluation of the Naive Bayes model
+```{r 5.7, echo=TRUE}
+# 5.7 Evaluation of the Naive Bayes model
+# Evaluate the model using confusion matrix
+confusion_matrix <- table(Predicted = predictions, Actual = test_labels)
+
+# Print confusion matrix
+print(confusion_matrix)
+
+# Calculate accuracy, precision, recall, and F1 score
+accuracy <- sum(diag(confusion_matrix)) / sum(confusion_matrix)
+precision <- confusion_matrix[2, 2] / sum(confusion_matrix[2, ])
+recall <- confusion_matrix[2, 2] / sum(confusion_matrix[, 2])
+f1_score <- 2 * precision * recall / (precision + recall)
+
+cat("Accuracy:", round(accuracy, 2), "\n")
+cat("Precision:", round(precision, 2), "\n")
+cat("Recall:", round(recall, 2), "\n")
+cat("F1 Score:", round(f1_score, 2), "\n")
+```
+
+# Part 6: Topic Modelling
+## Part 6.1 Product selection
+
+```{r 6.1, echo=TRUE, warning=FALSE}
+
+# Import Raw Data
+product_try <- read.csv("merged_clean.csv")
+
+# Filter the data based on specific conditions
+top1_cleanser_notrecommended <- product_try %>%
+  filter(
+    product_name == 'Superfood Antioxidant Cleanser',
+    is_recommended == 0
+  )
+top1_cleanser_recommended <- product_try %>%
+  filter(
+    product_name == 'Superfood Antioxidant Cleanser',
+    is_recommended == 1
+  )
+bottom1_cleanser_recommended <- product_try %>%
+  filter(
+    product_name == 'Melting Cleansing Balm Cleanse + Balance',
+    is_recommended == 1
+  )
+bottom1_cleanser_notrecommended <- product_try %>%
+  filter(
+    product_name == 'Melting Cleansing Balm Cleanse + Balance',
+    is_recommended == 0
+  )
+```
+
+## Part 6.2 LDA Preprocessing & Modelling
+```{r 6.2, echo=TRUE, warning=FALSE}
+perform_lda <- function(data, product_name, is_recommended, num_topics = 5) {
+  # Ensure the review_text column is of character type
+  data$review_text <- as.character(data$review_text)
+  
+  # Check the filtered data
+  print(paste("Number of reviews for", product_name, "(Recommended:", is_recommended, "):", nrow(data)))
+  if (nrow(data) > 0) {
+    print(head(data$review_text))
+  } else {
+    stop("No reviews found for the specified product and conditions.")
+  }
+  
+  # LDA START
+  # Create a corpus
+  corpus <- Corpus(VectorSource(data$review_text))
+  
+  # Check if corpus is empty
+  if (length(corpus) == 0) {
+    stop("Corpus is empty. Please check the input data and transformations.")
+  }
+  
+  # Convert text to lowercase
+  corpus <- tm_map(corpus, content_transformer(tolower))
+  # Remove punctuation
+  corpus <- tm_map(corpus, removePunctuation)
+  # Remove numbers
+  corpus <- tm_map(corpus, removeNumbers)
+  # Remove stop words
+  corpus <- tm_map(corpus, removeWords, stopwords("english"))
+  # Strip whitespace
+  corpus <- tm_map(corpus, stripWhitespace)
+  # Remove special characters (non-alphabetic)
+  corpus <- tm_map(corpus, content_transformer(function(x) gsub("[^[:alpha:][:space:]]*", "", x)))
+  
+  # Inspect the corpus after preprocessing
+  inspect_corpus <- function(corpus, n = 5) {
+    if (length(corpus) < n) {
+      n <- length(corpus)
+    }
+    for (i in 1:n) {
+      cat(paste("Document", i, ":", "\n"))
+      cat(content(corpus[[i]]), "\n\n")
+    }
+  }
+  inspect_corpus(corpus)
+  
+  # Create a Document-Term Matrix
+  dtm <- DocumentTermMatrix(corpus)
+  print(paste("Number of documents in DTM:", nrow(dtm)))
+  print(paste("Number of terms in DTM:", ncol(dtm)))
+  
+  # Check if the DTM is empty
+  if (nrow(dtm) == 0 || ncol(dtm) == 0) {
+    stop("Document-Term Matrix is empty. Please check the input data and transformations.")
+  }
+  
+  # Build LDA model
+  lda_model <- LDA(dtm, k = num_topics, control = list(seed = 1234))
+  
+  # Extract terms from the model
+  terms <- terms(lda_model, 10)
+  cat("LDA Terms for", product_name, "(Recommended:", is_recommended, "):\n")
+  print(terms)
+}
+```
+
+## Part 6.3 LDA Iteration
+```{r 6.3., echo=TRUE, warning=FALSE}
+# Apply the function to each dataset
+perform_lda(top1_cleanser_notrecommended, "Superfood Antioxidant Cleanser", 0)
+perform_lda(top1_cleanser_recommended, "Superfood Antioxidant Cleanser", 1)
+perform_lda(bottom1_cleanser_recommended, "Melting Cleansing Balm Cleanse + Balance", 1)
+perform_lda(bottom1_cleanser_notrecommended, "Melting Cleansing Balm Cleanse + Balance", 0)
+```
+
+# Part 6.4: LDA Evaluation
+In the LDA model of text analysis, this study selected the product "Superfood Antioxidant Cleanser" with the most reviews in the Sephora skincare category and the product "Melting Cleansing Balm Cleanse + Balance" with fewer reviews as the analysis objects. By comparing user reviews of these two products, this study aimed to explore the factors that influence the number of user reviews and analyze keywords that frequently appear in positive reviews.
+
+First and foremost, for "Superfood Antioxidant Cleanser", the top 50 keywords in its positive reviews include "skin", "face", "love", "like", "clean", etc., with a total of 1,732 positive reviews. These positive reviews mainly express users' satisfaction with the cleansing effect of the cleanser and its gentleness on the skin. As for negative reviews, there were 603 in total. These reviews mainly focused on skin discomfort that the product may cause, such as dryness, allergies, or failure to achieve the expected cleaning effect.
+
+Next, for "Melting Cleansing Balm Cleanse + Balance", the top 50 keywords in the positive reviews include "cleansing", "makeup", "balm", "price", "skin", etc., with a total of 145 positive reviews. The positive reviews from users mainly emphasized the product's effectiveness in removing makeup and cleaning, while there were 80 negative reviews, which mainly pointed out some shortcomings of the product, such as incomplete makeup removal, poor use feeling or residual feeling.
+
+# Part 7: Conclusion
+The study analyzed product reviews and information from multiple datasets, revealing a high level of customer satisfaction. The top 1 recommended and most expensive products were identified, with "Niacinamide 10% + Zinc 1% Oil Control Serum" being the most recommended. The Naive Bayes model achieved an accuracy of 0.89, with precision and recall scores of 0.88 and 0.90, respectively. Topic modeling was used to uncover prevalent themes in both recommended and not recommended reviews. Future recommendations include exploring advanced machine learning algorithms, a comprehensive approach to feature engineering, and expanding the dataset with more diverse reviews.
+This analysis provided deeper insights into customer sentiments and product-specific issues.
