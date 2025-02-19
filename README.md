@@ -11,7 +11,7 @@ This repository contains the official code and documentation for my coursework o
 
 ## WQD7001 Principles of Data Science
 - Introduces students to the fundamental concepts of data science. It also covers the role of data scientists, essential skills, programming languages, and tools used in data science within the context of big data.
-- Conducted in-depth Exploratory Data Analysis (EDA) on music and mental health survey data, [Link](WQD7001%20Principles%20of%20Data%20Science)
+- Conducted in-depth Exploratory Data Analysis (EDA) on music and mental health survey data, [Link](WQD7001%20Principles%20of%20Data%20Science).
 
 ## WQD7003 Data Analytics
 - Developing students' ability to describe, explore, and analyze data using various data analytics techniques (Language: Python). 
