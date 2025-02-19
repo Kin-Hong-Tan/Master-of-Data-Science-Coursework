@@ -1,4 +1,4 @@
-# Masters-in-Data-Science
+# Master-of-Data-Science
 
 ## Overview
 This repository contains the official code and documentation for my coursework of Masters of Data Science @ University of Malaya (March 2024 ~ February 2025).
@@ -10,16 +10,17 @@ This repository contains the official code and documentation for my coursework o
 4. [WQD7011 Numerical Optimization](#WQD7011-Numerical-Optimization)
 
 ## WQD7001 Principles of Data Science
-Placeholder [anchor](WQD7001%20Principles%20of%20Data%20Science).
+- Introduces students to the fundamental concepts of data science. It also covers the role of data scientists, essential skills, programming languages, and tools used in data science within the context of big data.
+- Description [Link](WQD7001%20Principles%20of%20Data%20Science).
 
 ## WQD7003 Data Analytics
-Placeholder [anchor](datasets).
+Description [Link](WQD7003%20Data%20Analytics).
 
 ## WQD7004 Programming for Data Science
-Placeholder [anchor](datasets).
+Description [Link](WQD7004%20Programming%20for%20Data%20Science).
 
 ## WQD7011 Numerical Optimization
-Placeholder [anchor](datasets).
+Description [Link](WQD7011%20Numerical%20Optimization).
 
 ## Sem 2 Projects
 5. [WQD7005 Data Mining](#WQD7005-Data-Mining)
@@ -28,16 +29,16 @@ Placeholder [anchor](datasets).
 8. [WQD7008 Parallel and Distributed Computing](#WQD7008-Parallel-and-Distributed-Computing)
 
 ## WQD7005 Data Mining
-Placeholder [anchor](datasets).
+Description [Link](WQD7005%20Data%20Mining).
 
 ## WQD7006 Machine Learning for Data Science
-Placeholder [anchor](datasets).
+Description [Link](WQD7006%20Machine%20Learning%20for%20Data%20Science).
 
 ## WQD7007 Big Data Management
-Placeholder [anchor](datasets).
+Description [Link](WQD7007%20Big%20Data%20Management).
 
 ## WQD7008 Parallel and Distributed Computing
-Placeholder [anchor](datasets).
+Description [Link](WQD7008%20Parallel%20and%20Distributed%20Computing).
 
 ---
 
