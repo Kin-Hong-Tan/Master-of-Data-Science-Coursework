@@ -1,51 +1,29 @@
-# Master-of-Data-Science
+# Master of Data Science — Coursework
 
-## Overview
-This repository contains the official code and documentation for my coursework of Masters of Data Science @ University of Malaya (March 2024 ~ February 2025).
+Selected academic work from the Master in Data Science programme at Universiti Malaya. This repository preserves original coursework notebooks, reports and case studies.
 
-## Sem 1 Projects
-1. [WQD7001 Principles of Data Science](#WQD7001-Principles-of-Data-Science)
-2. [WQD7003 Data Analytics](#WQD7003-Data-Analytics)
-3. [WQD7004 Programming for Data Science](#WQD7004-Programming-for-Data-Science)
-4. [WQD7011 Numerical Optimization](#WQD7011-Numerical-Optimization)
+## Semester 1
 
-## WQD7001 Principles of Data Science
-- Introduces students to the fundamental concepts of data science. It also covers the role of data scientists, essential skills, programming languages, and tools used in data science within the context of big data.
-- Conducted in-depth Exploratory Data Analysis (EDA) on music and mental health survey data, [Link](WQD7001%20Principles%20of%20Data%20Science).
+| Module | Selected coursework |
+| --- | --- |
+| [WQD7001 — Principles of Data Science](WQD7001%20Principles%20of%20Data%20Science/) | Exploratory analysis of music and mental health survey data |
+| [WQD7003 — Data Analytics](WQD7003%20Data%20Analytics/) | Heart failure prediction using Python and a UCI dataset |
+| [WQD7004 — Programming for Data Science](WQD7004%20Programming%20for%20Data%20Science/) | Sentiment and text analysis of product reviews using R |
+| [WQD7011 — Numerical Optimization](WQD7011%20Numerical%20Optimization/) | Constrained portfolio optimisation |
 
-## WQD7003 Data Analytics
-- Developing students' ability to describe, explore, and analyze data using various data analytics techniques (Language: Python). 
-- Built a heart failure prediction model utilizing UC Irvine datasets with Python, [Link](WQD7003%20Data%20Analytics).
+## Semester 2
 
-## WQD7004 Programming for Data Science
-- Equipping students with R programming techniques to process and analyze disparate datasets, including data structures, algorithms, data cleaning, exploratory data analysis, statistical modeling, and machine learning. (Language: R)
-- Performed sentiment analysis and topic modelling on Sephora product reviews with R. [Link](WQD7004%20Programming%20for%20Data%20Science).
+| Module | Selected coursework |
+| --- | --- |
+| [WQD7005 — Data Mining](WQD7005%20Data%20Mining/) | E-commerce customer churn and water quality analysis using AutoML |
+| [WQD7006 — Machine Learning for Data Science](WQD7006%20Machine%20Learning%20for%20Data%20Science/) | Bank crisis prediction and fraud detection case study |
+| [WQD7007 — Big Data Management](WQD7007%20Big%20Data%20Management/) | Big data tool comparison and financial technology case study |
+| [WQD7008 — Parallel and Distributed Computing](WQD7008%20Parallel%20and%20Distributed%20Computing/) | Distributed computing applied to retail analytics and open science case studies |
 
-## WQD7011 Numerical Optimization
-- In-depth study of numerical optimization concepts (unconstrained & constrained methods). It focuses on applying and implementing numerical solution methods, interpreting their accuracy and suitability.
-- Applied constrained portfolio optimization with Yahoo Finance data, [Link](WQD7011%20Numerical%20Optimization).
+## Notes on the academic archive
 
-## Sem 2 Projects
-5. [WQD7005 Data Mining](#WQD7005-Data-Mining)
-6. [WQD7006 Machine Learning for Data Science](#WQD7006-Machine-Learning-for-Data-Science)
-7. [WQD7007 Big Data Management](#WQD7007-Big-Data-Management)
-8. [WQD7008 Parallel and Distributed Computing](#WQD7008-Parallel-and-Distributed-Computing)
+These are coursework artefacts, not production systems or employer engagements. See the original notebooks and reports for methodology, results and any collaborators credited in the original work.
 
-## WQD7005 Data Mining
-- Focuses on mastering the concepts and techniques of data mining, including classification, association rules, clustering, and data streaming solutions.
-- Water Quality & Customer Churn Prediction using No-Code AutoML solutions, [Link](WQD7005%20Data%20Mining).
+The historical notebooks may require environment, dependency and file-path adjustments before execution. A shared reproducible environment has not yet been established. Data availability and redistribution permissions vary by assignment: verify original data-source terms and obtain appropriate authorisation before reuse or sharing. The code licence does not automatically apply to third-party datasets or reports.
 
-## WQD7006 Machine Learning for Data Science
-- Introduces fundamental machine learning concepts and techniques, including linear and logistic regression, decision trees, support vector machines, and reinforcement learning.
-- Bank Crisis Predictive Modeling; Fraud Detection Case Study, [Link](WQD7006%20Machine%20Learning%20for%20Data%20Science).
-
-## WQD7007 Big Data Management
-- Handling large-scale data collections, including storage, retrieval, and transformation for reuse. It covers data pipeline processes, database technologies for structured and unstructured data, and the analysis of data provenance and trustworthiness.
-- Revolut's Big Data Adoption Case Study; Comparative Analysis of Big Data Tools (Hive, Spark, Kafka, MongoDB) in Tourism Industry, [Link](WQD7007%20Big%20Data%20Management).
-
-## WQD7008 Parallel and Distributed Computing
-- Overview of distributed computing, explaining how independent networked computers coordinate their actions through message-passing.
-- Distributed Computing in F&B Sector x Restaurant Recommendation System; Open Science Case Study in Education, [Link](WQD7008%20Parallel%20and%20Distributed%20Computing).
-
----
-
+[Return to analytics portfolio](https://github.com/Kin-Hong-Tan/Personal-Project)
